@@ -7,11 +7,20 @@ export type BlockType =
   | 'column'
   | 'rawHtml';
 
+export interface TextAppearance {
+  textAlign?: 'left' | 'center' | 'right';
+  fontSize?: number;
+  color?: string;
+}
+
 export interface SerializedBlock {
   text: string;
   type: BlockType;
   alt?: string;
+  textAppearance?: TextAppearance;
 }
+
+export type BlockUpdate = Partial<Pick<SerializedBlock, 'text' | 'alt' | 'textAppearance'>>;
 
 export type EditorBlock = SerializedBlock & {
   id: string;

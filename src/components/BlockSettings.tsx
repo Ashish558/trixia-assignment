@@ -1,15 +1,83 @@
-import type { EditorBlock } from '../types/template';
+import type { BlockUpdate, EditorBlock, TextAppearance } from '../types/template';
+import { supportsTextAppearance } from '../utils/textAppearance';
 
 interface BlockSettingsProps {
   selectedBlock: EditorBlock;
   selectedBlockIndex: number;
   totalBlocks: number;
   failedImageUrls: ReadonlySet<string>;
-  onUpdateBlock: (blockId: string, patch: { text?: string; alt?: string }) => void;
+  onUpdateBlock: (blockId: string, patch: BlockUpdate) => void;
   onDuplicateBlock: (blockId: string) => void;
   onDeleteBlock: (blockId: string) => void;
   onMoveBlock: (fromIndex: number, toIndex: number) => void;
   onRetryImage: (url: string) => void;
+}
+
+const FONT_SIZES = [12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 48, 56, 64];
+
+function TextFormatting({
+  appearance,
+  onChange,
+}: {
+  appearance: TextAppearance | undefined;
+  onChange: (appearance: TextAppearance | undefined) => void;
+}) {
+  const fontSize = appearance?.fontSize;
+  const sizes = fontSize && !FONT_SIZES.includes(fontSize)
+    ? [...FONT_SIZES, fontSize].sort((a, b) => a - b)
+    : FONT_SIZES;
+
+  return (
+    <fieldset className="text-formatting">
+      <legend>Text formatting</legend>
+      <div className="text-formatting__fields">
+        <label className="form-field">
+          <span className="form-label">Alignment</span>
+          <select
+            className="form-input"
+            value={appearance?.textAlign ?? ''}
+            onChange={(event) => {
+              const value = event.currentTarget.value as TextAppearance['textAlign'] | '';
+              onChange({ ...appearance, textAlign: value || undefined });
+            }}
+          >
+            <option value="">Template</option>
+            <option value="left">Left</option>
+            <option value="center">Center</option>
+            <option value="right">Right</option>
+          </select>
+        </label>
+        <label className="form-field">
+          <span className="form-label">Font size</span>
+          <select
+            className="form-input"
+            value={fontSize ?? ''}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+              onChange({ ...appearance, fontSize: value ? Number(value) : undefined });
+            }}
+          >
+            <option value="">Template</option>
+            {sizes.map((size) => <option key={size} value={size}>{size} px</option>)}
+          </select>
+        </label>
+        <label className="form-field">
+          <span className="form-label">Text color</span>
+          <input
+            type="color"
+            className="form-input text-formatting__color"
+            value={appearance?.color ?? '#18233c'}
+            onChange={(event) => onChange({ ...appearance, color: event.currentTarget.value })}
+          />
+        </label>
+      </div>
+      {appearance && (
+        <button type="button" className="btn btn--ghost btn--xs" onClick={() => onChange(undefined)}>
+          Reset formatting
+        </button>
+      )}
+    </fieldset>
+  );
 }
 
 function splitButtonForEditing(rawText: string): { label: string; url: string } {
@@ -195,7 +263,15 @@ export function BlockSettings({
           </p>
         </div>
       )}
-      <div className="inspector-block-toolbar">
+
+      {supportsTextAppearance(selectedBlock.type) && (
+        <TextFormatting
+          appearance={selectedBlock.textAppearance}
+          onChange={(textAppearance) => onUpdateBlock(selectedBlock.id, { textAppearance })}
+        />
+      )}
+
+      <div className="inspector-block-toolbar" role="group" aria-label="Block actions">
         <div className="inspector-block-toolbar__group">
           <button
             type="button"
@@ -207,7 +283,7 @@ export function BlockSettings({
             title="Move block up"
             aria-label="Move block up"
           >
-            ↑
+            Move up
           </button>
           <button
             type="button"
@@ -219,7 +295,7 @@ export function BlockSettings({
             title="Move block down"
             aria-label="Move block down"
           >
-            ↓
+            Move down
           </button>
         </div>
         <div className="inspector-block-toolbar__group">
@@ -239,7 +315,6 @@ export function BlockSettings({
           </button>
         </div>
       </div>
-
     </section>
   );
 }

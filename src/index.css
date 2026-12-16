@@ -788,6 +788,9 @@ textarea {
 
 .canvas-block__select {
   flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: 5px 4px;
   text-align: start;
   border: 0;
@@ -797,6 +800,10 @@ textarea {
   font-size: 12px;
   font-weight: 650;
   cursor: pointer;
+}
+
+.canvas-block__edit-state {
+  color: var(--accent-hover);
 }
 
 .canvas-block__content {
@@ -970,6 +977,42 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.text-formatting {
+  min-width: 0;
+  margin: 12px 0 0;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.text-formatting legend {
+  padding: 0 6px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.text-formatting__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(75px, 1fr)) minmax(56px, auto);
+  gap: 8px;
+}
+
+.text-formatting select {
+  padding-inline: 6px;
+}
+
+.text-formatting__color {
+  width: 100%;
+  min-height: 34px;
+  padding: 3px 6px;
+  cursor: pointer;
+}
+
+.text-formatting > .btn {
+  margin-top: 6px;
 }
 
 .inspector-block-toolbar {

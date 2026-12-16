@@ -26,9 +26,9 @@ function renderBlockPreviewSummary(
 ) {
   switch (block.type) {
     case 'header':
-      return <div className="canvas-block__heading">{block.text || '(Empty header)'}</div>;
+      return <div className="canvas-block__heading" style={block.textAppearance}>{block.text || '(Empty header)'}</div>;
     case 'paragraph':
-      return <p className="canvas-block__text">{block.text || '(Empty paragraph)'}</p>;
+      return <p className="canvas-block__text" style={block.textAppearance}>{block.text || '(Empty paragraph)'}</p>;
     case 'button': {
       const { label, url } = parseButtonText(block.text);
       return (
@@ -42,7 +42,7 @@ function renderBlockPreviewSummary(
       return <hr className="canvas-block__divider" />;
     case 'column':
       return (
-        <div className="canvas-block__column-box">
+        <div className="canvas-block__column-box" style={block.textAppearance}>
           <span>{block.text || '(Empty column)'}</span>
         </div>
       );
@@ -169,7 +169,10 @@ export function CanvasBlockCard({
           aria-label={`${block.type} block ${index + 1}`}
           onClick={() => onSelect(block.id)}
         >
-          {getPaletteBlockDefinition(block.type).label}
+          <span>{getPaletteBlockDefinition(block.type).label}</span>
+          <span className="canvas-block__edit-state" aria-hidden="true">
+            {isSelected ? 'Close' : 'Edit'}
+          </span>
         </button>
       </div>
 

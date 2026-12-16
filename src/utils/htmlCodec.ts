@@ -1,5 +1,6 @@
 import DOMPurify from 'dompurify';
 import type { SerializedBlock } from '../types/template';
+import { readTextAppearance, textAppearanceStyle } from './textAppearance';
 
 export interface ParsedButtonText {
   label: string;
@@ -133,11 +134,13 @@ export function formatButtonText(label: string, url: string): string {
 }
 
 function renderSingleBlock(block: SerializedBlock): string {
+  const textStyle = textAppearanceStyle(block.textAppearance);
+  const style = textStyle ? ` style="${escapeHtmlAttr(textStyle)}"` : '';
   switch (block.type) {
     case 'header':
-      return `<h1>${escapeHtml(block.text)}</h1>`;
+      return `<h1${style}>${escapeHtml(block.text)}</h1>`;
     case 'paragraph':
-      return `<p>${escapeHtml(block.text)}</p>`;
+      return `<p${style}>${escapeHtml(block.text)}</p>`;
     case 'image':
       return `<img src="${escapeHtmlAttr(block.text.trim())}" alt="${escapeHtmlAttr(block.alt ?? '')}" />`;
     case 'button': {
@@ -147,7 +150,7 @@ function renderSingleBlock(block: SerializedBlock): string {
     case 'divider':
       return '<div class="divider"></div>';
     case 'column':
-      return `<td class="column">${escapeHtml(block.text)}</td>`;
+      return `<td class="column"${style}>${escapeHtml(block.text)}</td>`;
     case 'rawHtml':
       return block.text;
   }
@@ -206,6 +209,8 @@ const RAW_TEXT_HTML_TAGS: ReadonlySet<string> = new Set([
 const IMG_ALLOWED_ATTRS: ReadonlySet<string> = new Set(['src', 'alt']);
 const BUTTON_ALLOWED_ATTRS: ReadonlySet<string> = new Set(['class', 'href']);
 const CLASS_ONLY_ATTRS: ReadonlySet<string> = new Set(['class']);
+const TEXT_ATTRS: ReadonlySet<string> = new Set(['style']);
+const COLUMN_ATTRS: ReadonlySet<string> = new Set(['class', 'style']);
 const COLUMNS_CONTAINER_ATTRS: ReadonlySet<string> = new Set(['class', 'role']);
 
 function hasOnlyAllowedAttrs(
@@ -218,6 +223,22 @@ function hasOnlyAllowedAttrs(
     }
   }
   return true;
+}
+
+function mapTextBlock(el: Element, type: 'header' | 'paragraph' | 'column'): SerializedBlock | null {
+  const allowed = type === 'column' ? COLUMN_ATTRS : TEXT_ATTRS;
+  if (el.children.length || !hasOnlyAllowedAttrs(el, allowed)) {
+    return null;
+  }
+  const appearance = readTextAppearance(el.getAttribute('style'));
+  if (!appearance) {
+    return null;
+  }
+  const block: SerializedBlock = { type, text: el.textContent ?? '' };
+  if (Object.keys(appearance).length) {
+    block.textAppearance = appearance;
+  }
+  return block;
 }
 
 function mapColumnsContainer(el: Element): SerializedBlock[] | null {
@@ -233,16 +254,15 @@ function mapColumnsContainer(el: Element): SerializedBlock[] | null {
       if (
         child.tagName.toLowerCase() !== 'div' ||
         !child.classList.contains('column') ||
-        child.classList.length !== 1 ||
-        !hasOnlyAllowedAttrs(child, CLASS_ONLY_ATTRS) ||
-        child.children.length > 0
+        child.classList.length !== 1
       ) {
         return null;
       }
-      blocks.push({
-        type: 'column',
-        text: child.textContent ?? '',
-      });
+      const block = mapTextBlock(child, 'column');
+      if (!block) {
+        return null;
+      }
+      blocks.push(block);
     }
     return blocks.length > 0 ? blocks : null;
   }
@@ -265,29 +285,24 @@ function mapColumnsContainer(el: Element): SerializedBlock[] | null {
       }
     }
 
-    if (rows.length === 0) {
+    const [row] = rows;
+    if (rows.length !== 1 || row.attributes.length > 0) {
       return null;
     }
 
-    for (const row of rows) {
-      if (row.attributes.length > 0) {
+    for (const cell of row.children) {
+      if (
+        cell.tagName.toLowerCase() !== 'td' ||
+        !cell.classList.contains('column') ||
+        cell.classList.length !== 1
+      ) {
         return null;
       }
-      for (const cell of row.children) {
-        if (
-          cell.tagName.toLowerCase() !== 'td' ||
-          !cell.classList.contains('column') ||
-          cell.classList.length !== 1 ||
-          !hasOnlyAllowedAttrs(cell, CLASS_ONLY_ATTRS) ||
-          cell.children.length > 0
-        ) {
-          return null;
-        }
-        blocks.push({
-          type: 'column',
-          text: cell.textContent ?? '',
-        });
+      const block = mapTextBlock(cell, 'column');
+      if (!block) {
+        return null;
       }
+      blocks.push(block);
     }
 
     return blocks.length > 0 ? blocks : null;
@@ -497,13 +512,10 @@ export function htmlToBlocks(html: string): SerializedBlock[] {
     const el = node as Element;
     const tag = el.tagName.toLowerCase();
 
-    if (tag === 'h1' && el.children.length === 0 && el.attributes.length === 0) {
-      blocks.push({ type: 'header', text: el.textContent ?? '' });
-      continue;
-    }
-
-    if (tag === 'p' && el.children.length === 0 && el.attributes.length === 0) {
-      blocks.push({ type: 'paragraph', text: el.textContent ?? '' });
+    if (tag === 'h1' || tag === 'p') {
+      blocks.push(
+        mapTextBlock(el, tag === 'h1' ? 'header' : 'paragraph') ?? { type: 'rawHtml', text: el.outerHTML },
+      );
       continue;
     }
 

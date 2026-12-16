@@ -6,6 +6,7 @@ import type {
   TemplateDateValue,
   TemplateLongValue,
 } from '../types/template';
+import { normalizeTextAppearance, supportsTextAppearance } from './textAppearance';
 
 export interface TemplateValidationResult {
   templates: EmailTemplate[];
@@ -254,6 +255,17 @@ export function normalizeBlock(
     warnings.push(`${blockLabel}.alt had invalid type and was omitted.`);
   }
 
+  if (input.textAppearance !== undefined) {
+    const appearance = supportsTextAppearance(blockType)
+      ? normalizeTextAppearance(input.textAppearance)
+      : undefined;
+    if (appearance) {
+      normalized.textAppearance = appearance;
+    } else {
+      warnings.push(`${blockLabel}.textAppearance had no supported settings and was omitted.`);
+    }
+  }
+
   return { block: normalized, warnings };
 }
 
@@ -452,6 +464,9 @@ export function serializeBlockForExport(
   };
   if (typeof block.alt === 'string' && block.alt.trim().length > 0) {
     exported.alt = block.alt;
+  }
+  if (block.textAppearance) {
+    exported.textAppearance = { ...block.textAppearance };
   }
   return exported;
 }

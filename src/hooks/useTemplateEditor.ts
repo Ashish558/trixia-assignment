@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { arrayMove } from '@dnd-kit/sortable';
 import type {
   BlockType,
+  BlockUpdate,
   EditorBlock,
   EmailTemplate,
   SerializedBlock,
@@ -33,6 +34,7 @@ import {
   stripBlockIds,
   toEditorBlocks,
 } from '../utils/templateValidator';
+import { normalizeTextAppearance, supportsTextAppearance } from '../utils/textAppearance';
 
 export interface CreateTemplateInput {
   name: string;
@@ -103,7 +105,7 @@ export interface UseTemplateEditorReturn {
   clearFailedImageUrl: (url: string) => void;
   updateActiveBlocks: (nextBlocks: EditorBlock[]) => void;
   addBlock: (type: BlockType, insertIndex?: number) => EditorBlock | null;
-  updateBlock: (blockId: string, patch: { text?: string; alt?: string }) => void;
+  updateBlock: (blockId: string, patch: BlockUpdate) => void;
   duplicateBlock: (blockId: string) => EditorBlock | null;
   deleteBlock: (blockId: string) => void;
   moveBlock: (fromIndex: number, toIndex: number) => void;
@@ -410,7 +412,7 @@ export function useTemplateEditor(): UseTemplateEditorReturn {
   );
 
   const updateBlock = useCallback(
-    (blockId: string, patch: { text?: string; alt?: string }) => {
+    (blockId: string, patch: BlockUpdate) => {
       if (!activeTemplate) {
         return;
       }
@@ -431,13 +433,21 @@ export function useTemplateEditor(): UseTemplateEditorReturn {
             delete updated.alt;
           }
         }
+        if ('textAppearance' in patch && supportsTextAppearance(block.type)) {
+          const appearance = normalizeTextAppearance(patch.textAppearance);
+          if (appearance) {
+            updated.textAppearance = appearance;
+          } else {
+            delete updated.textAppearance;
+          }
+        }
         return updated;
       });
       if (changed) {
         recordHistory(
           activeTemplate._id,
           createSnapshot(activeTemplate, activeBlocks),
-          `block:${blockId}`,
+          'textAppearance' in patch ? undefined : `block:${blockId}`,
         );
         commitBlocksToTemplate(activeTemplate._id, nextBlocks, {
           syncHtmlDraft: true,

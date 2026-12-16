@@ -36,7 +36,7 @@ npm run build
 - **Workspace (`src/App.tsx`, `src/index.css`)**
   1. The toolbar keeps template search, Undo/Redo, New Template, and Export JSON visible. Open **More** to import JSON, export all templates, or reset samples.
   2. Open **Add block** and drag a block into position, or click to append it. Use a block's drag handle to reorder it.
-  3. Select a block to edit, move, duplicate, or delete it in the content list. Open **Template settings** to edit the name, description, status, category, or tags.
+  3. Select a block to edit, move, duplicate, or delete it in the content list. Heading, paragraph, and column blocks also offer text formatting. Open **Template settings** to edit the name, description, status, category, or tags.
   4. The sandboxed live preview supports Desktop and Mobile widths. Open **HTML / CSS** to edit code alongside the preview. On narrow screens, switch between **Edit** and **Preview**.
 
 ### State Management (`src/hooks/useTemplateEditor.ts`)
@@ -62,7 +62,7 @@ npm run build
 
 ### Core Types (`src/types/template.ts`)
 - `BlockType`: `'header' | 'paragraph' | 'image' | 'button' | 'divider' | 'column' | 'rawHtml'`
-- `SerializedBlock`: `{ text: string; type: BlockType; alt?: string }`
+- `SerializedBlock`: `{ text: string; type: BlockType; alt?: string; textAppearance?: TextAppearance }`. The optional `textAppearance` field stores alignment, font size in pixels, and hex color for heading, paragraph, and column blocks. Blocks using template defaults omit it.
 - `EditorBlock`: `SerializedBlock & { id: string }` (runtime `id` is added for canvas/DnD tracking and stripped on export)
 - `EmailTemplate`:
   ```ts
@@ -104,6 +104,7 @@ Canonical template state is `blocks[]` + `styles` + template metadata inside `us
    - Typing in the HTML tab updates the buffered `htmlDraft` (`setHtmlDraft`) without immediately overwriting `blocks[]`.
    - `checkHtmlBalance` checks whether tags are balanced and reports `syncStatus` (`'synced' | 'pending' | 'error'`) and `syncMessage`.
    - When tags are balanced, `htmlToBlocks` uses `DOMParser` to map clean top-level tags (`h1`, `p`, `img`, `a.button`, `div.divider`/`hr`, `table.columns`/`div.columns`) back to `EditorBlock[]` and falls back to `rawHtml` for complex or unrecognized markup.
+   - Text formatting round-trips between `textAppearance` and inline CSS. Text blocks with other inline styles remain editable as Raw HTML.
    - Unbalanced edits stay buffered so visual blocks are not corrupted mid-edit; users can also revert via `discardHtmlDraft`.
    - Edits in the CSS tab update `cssDraft` / `template.styles`.
 3. **Preview Rendering:**
