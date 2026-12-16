@@ -22,6 +22,7 @@ import {
   type ImportResolutionResult,
 } from '../utils/jsonExport';
 import {
+  getSeedTemplates,
   loadActiveState,
   loadTemplatesWithMeta,
   loadUiPrefs,
@@ -100,6 +101,7 @@ export interface UseTemplateEditorReturn {
   redo: () => void;
   createTemplate: (input: CreateTemplateInput) => EmailTemplate;
   resetSampleTemplates: () => void;
+  restoreActiveSample: () => void;
   setViewport: (viewport: ViewportMode) => void;
   setSearchQuery: (query: string) => void;
   reportFailedImageUrl: (url: string) => void;
@@ -737,6 +739,24 @@ export function useTemplateEditor(): UseTemplateEditorReturn {
     [selectedBlockId],
   );
 
+  const restoreActiveSample = useCallback(() => {
+    if (!activeTemplate) {
+      return;
+    }
+    const seed = getSeedTemplates().find((sample) => sample._id === activeTemplate._id);
+    if (!seed) {
+      return;
+    }
+    const before = createSnapshot(activeTemplate, activeBlocks);
+    recordHistory(activeTemplate._id, before);
+    applySnapshot(activeTemplate._id, {
+      ...before,
+      blocks: toEditorBlocks(seed.blocks),
+      styles: seed.styles,
+    });
+    setStorageNotice(`Restored the sample blocks and styles for "${activeTemplate.name}". You can undo this.`);
+  }, [activeTemplate, activeBlocks, applySnapshot, recordHistory]);
+
   const undo = useCallback(() => {
     if (!activeTemplate) {
       return;
@@ -961,6 +981,7 @@ export function useTemplateEditor(): UseTemplateEditorReturn {
     redo,
     createTemplate,
     resetSampleTemplates,
+    restoreActiveSample,
     setViewport,
     setSearchQuery,
     reportFailedImageUrl,

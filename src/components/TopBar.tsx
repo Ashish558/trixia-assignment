@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { EmailTemplate } from '../types/template';
+import { hasBundledSample } from '../utils/sampleLayouts';
 import { TemplateSelector } from './TemplateSelector';
 
 export interface TopBarProps {
@@ -17,6 +18,7 @@ export interface TopBarProps {
   onExportActive: () => void;
   onExportAll: () => void;
   onResetSamples: () => void;
+  onRestoreActiveSample: () => void;
 }
 
 export function TopBar({
@@ -34,6 +36,7 @@ export function TopBar({
   onExportActive,
   onExportAll,
   onResetSamples,
+  onRestoreActiveSample,
 }: TopBarProps) {
   const [confirmingReset, setConfirmingReset] = useState(false);
 
@@ -142,6 +145,17 @@ export function TopBar({
           >
             Export all templates
           </button>
+          {activeTemplate && hasBundledSample(activeTemplate._id) && (
+            <button
+              type="button"
+              className="btn btn--ghost"
+              popoverTarget="template-actions"
+              popoverTargetAction="hide"
+              onClick={onRestoreActiveSample}
+            >
+              Restore this sample
+            </button>
+          )}
           {confirmingReset ? (
             <div className="reset-confirm">
               <p>Replace local templates and edits with the original samples?</p>

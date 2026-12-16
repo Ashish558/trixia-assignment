@@ -80,6 +80,7 @@ export function App() {
     redo,
     createTemplate,
     resetSampleTemplates,
+    restoreActiveSample,
     setViewport,
     setSearchQuery,
     reportFailedImageUrl,
@@ -254,6 +255,7 @@ export function App() {
         onExportActive={handleExportActive}
         onExportAll={handleExportAll}
         onResetSamples={resetSampleTemplates}
+        onRestoreActiveSample={restoreActiveSample}
       />
 
       {storageNotice && (

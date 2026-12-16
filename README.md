@@ -117,7 +117,8 @@ Canonical template state is `blocks[]` + `styles` + template metadata inside `us
 1. **Initial Seed (`src/utils/storage.ts`):**
    - On startup, `loadTemplatesWithMeta` reads `email_editor_v1:templates` from `localStorage`.
    - If empty or uninitialized, `getSeedTemplates` loads the 10 seed templates from `src/data/user_templates.json`, validates and normalizes them through `templateValidator.ts` (with malformed JSON recovery), saves them to `localStorage`, and restores or selects the active template (`email_editor_v1:activeState`).
-   - Bundled templates receive responsive spacing rules in their editable CSS. Existing sample copies receive the same rules if they still use the original CSS. Existing block edits and custom CSS are preserved.
+   - Bundled templates receive responsive spacing rules in their editable CSS. The Monthly Newsletter refresh also restores the intended order when all its sample blocks are still present and its CSS matches the original or the previous responsive layout. Block styling overrides and custom CSS are preserved.
+   - **More → Restore this sample** restores the current sample's blocks and CSS while keeping its template details. Use Undo to recover the prior blocks and styles.
    - **Reset Samples** (`resetTemplatesToSeed`) restores the bundled templates with the responsive spacing.
 2. **Create New Template (`src/components/CreateTemplateModal.tsx`):**
    - Triggered from `TopBar`, collects `CreateTemplateInput`, generates a new template entry via `createTemplate`, selects it as active, and persists it to `localStorage`.

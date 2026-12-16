@@ -3,6 +3,8 @@ import type { EmailTemplate } from '../types/template';
 
 const originalStyles = new Map(seedTemplates.map((template) => [template._id, template.styles]));
 const SECTION_TEMPLATE_ID = 'tpl_5229af37d206415ab495a716116ead17';
+const NEWSLETTER_ID = 'tpl_34481a4468f74f8f823b97ab09c1f445';
+const newsletterBlocks = seedTemplates.find((template) => template._id === NEWSLETTER_ID)?.blocks ?? [];
 
 const SAMPLE_SPACING = `
 /* Responsive email spacing */
@@ -54,12 +56,94 @@ const SECTION_SPACING = `
 }
 `;
 
+const NEWSLETTER_STYLES = `
+html { background: #edf2ee; }
+body {
+  box-sizing: border-box;
+  max-width: 600px;
+  margin: 24px auto;
+  padding: 36px 34px 28px;
+  border: 1px solid #dce6df;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #20382d;
+  font-family: Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+body > h1 {
+  margin: 0 0 12px;
+  color: #173c30;
+  font-size: 34px;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+body > p { margin: 0 0 24px; color: #47594f; font-size: 16px; line-height: 1.55; }
+body > img { max-width: 100%; height: auto; border-radius: 8px; }
+table.columns {
+  width: calc(100% + 20px);
+  margin: 0 -10px 22px;
+  border-collapse: separate;
+  border-spacing: 10px 0;
+}
+table.columns td.column {
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid #d9e7dd;
+  border-radius: 10px;
+  background: #eff6f1;
+  font-size: 15px;
+  line-height: 1.45;
+  vertical-align: top;
+}
+a.button {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 8px;
+  background: #235a44;
+  color: #ffffff;
+  font-weight: bold;
+  text-decoration: none;
+}
+.divider { border-top: 1px solid #dce6df; margin: 24px 0 16px; }
+.footer { color: #54665c; font-size: 13px; line-height: 1.5; }
+
+@media screen and (max-width: 640px) {
+  body { margin: 12px; }
+}
+@media screen and (max-width: 480px) {
+  body { margin: 8px; padding: 24px 18px; }
+  body > h1 { font-size: 28px; }
+  table.columns { margin: 0 0 16px; }
+  table.columns, table.columns tbody, table.columns tr, table.columns td.column {
+    display: block;
+    width: 100%;
+  }
+  table.columns td.column { padding: 12px 14px; }
+  table.columns td.column + td.column { margin-top: 8px; }
+}
+`.trim();
+
+export function hasBundledSample(templateId: string): boolean {
+  return originalStyles.has(templateId);
+}
+
 export function applySampleLayout(template: EmailTemplate): EmailTemplate {
-  // Upgrade original sample styles, including previously saved copies, while preserving CSS edits.
-  if (originalStyles.get(template._id) !== template.styles) {
+  const original = originalStyles.get(template._id);
+  if (original === undefined) {
     return template;
   }
 
   const sections = template._id === SECTION_TEMPLATE_ID ? SECTION_SPACING.trimEnd() : '';
-  return { ...template, styles: `${template.styles}\n\n${SAMPLE_SPACING}${sections}` };
+  const spaced = `${original}\n\n${SAMPLE_SPACING}${sections}`;
+  if (template._id === NEWSLETTER_ID && (template.styles === original || template.styles === spaced)) {
+    // Recover the original reading order only when every block still has its sample content.
+    const orderedBlocks = newsletterBlocks.map((sample) =>
+      template.blocks.find((block) => block.type === sample.type && block.text === sample.text),
+    );
+    const blocks = template.blocks.length === orderedBlocks.length &&
+      orderedBlocks.every((block) => block !== undefined) ? orderedBlocks : template.blocks;
+    return { ...template, blocks, styles: NEWSLETTER_STYLES };
+  }
+
+  return template.styles === original ? { ...template, styles: spaced } : template;
 }
