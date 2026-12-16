@@ -1,5 +1,6 @@
 import type { BlockUpdate, EditorBlock, TextAppearance } from '../types/template';
 import { supportsTextAppearance } from '../utils/textAppearance';
+import { ButtonSettings } from './ButtonSettings';
 
 interface BlockSettingsProps {
   selectedBlock: EditorBlock;
@@ -80,17 +81,6 @@ function TextFormatting({
   );
 }
 
-function splitButtonForEditing(rawText: string): { label: string; url: string } {
-  const separatorIndex = rawText.indexOf('|');
-  if (separatorIndex === -1) {
-    return { label: rawText, url: '' };
-  }
-  return {
-    label: rawText.slice(0, separatorIndex),
-    url: rawText.slice(separatorIndex + 1),
-  };
-}
-
 export function BlockSettings({
   selectedBlock,
   selectedBlockIndex,
@@ -154,42 +144,13 @@ export function BlockSettings({
         </div>
       )}
 
-      {selectedBlock.type === 'button' && (() => {
-        const { label, url } = splitButtonForEditing(selectedBlock.text);
-        return (
-          <div className="inspector-fields">
-            <label className="form-field">
-              <span className="form-label">Button label</span>
-              <input
-                type="text"
-                className="form-input"
-                value={label}
-                placeholder="e.g. Shop Now"
-                onChange={(event) => {
-                  const safeLabel = event.target.value.replace(/\|/g, '');
-                  onUpdateBlock(selectedBlock.id, {
-                    text: `${safeLabel}|${url}`,
-                  });
-                }}
-              />
-            </label>
-            <label className="form-field">
-              <span className="form-label">Destination URL</span>
-              <input
-                type="url"
-                className="form-input"
-                value={url}
-                placeholder="https://example.com"
-                onChange={(event) =>
-                  onUpdateBlock(selectedBlock.id, {
-                    text: `${label}|${event.target.value}`,
-                  })
-                }
-              />
-            </label>
-          </div>
-        );
-      })()}
+      {selectedBlock.type === 'button' && (
+        <ButtonSettings
+          key={selectedBlock.id}
+          block={selectedBlock}
+          onUpdate={(patch) => onUpdateBlock(selectedBlock.id, patch)}
+        />
+      )}
 
       {selectedBlock.type === 'image' && (() => {
         const trimmedUrl = selectedBlock.text.trim();

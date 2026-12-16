@@ -7,6 +7,7 @@ import type {
   TemplateLongValue,
 } from '../types/template';
 import { normalizeTextAppearance, supportsTextAppearance } from './textAppearance';
+import { normalizeButtonAppearance } from './buttonAppearance';
 
 export interface TemplateValidationResult {
   templates: EmailTemplate[];
@@ -265,6 +266,16 @@ export function normalizeBlock(
       warnings.push(`${blockLabel}.textAppearance had no supported settings and was omitted.`);
     }
   }
+  if (input.buttonAppearance !== undefined) {
+    const appearance = blockType === 'button'
+      ? normalizeButtonAppearance(input.buttonAppearance)
+      : undefined;
+    if (appearance) {
+      normalized.buttonAppearance = appearance;
+    } else {
+      warnings.push(`${blockLabel}.buttonAppearance had no supported settings and was omitted.`);
+    }
+  }
 
   return { block: normalized, warnings };
 }
@@ -467,6 +478,9 @@ export function serializeBlockForExport(
   }
   if (block.textAppearance) {
     exported.textAppearance = { ...block.textAppearance };
+  }
+  if (block.buttonAppearance) {
+    exported.buttonAppearance = { ...block.buttonAppearance };
   }
   return exported;
 }

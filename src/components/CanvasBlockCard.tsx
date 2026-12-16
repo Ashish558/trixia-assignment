@@ -3,6 +3,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useEffect, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
+import { buttonStyle } from '../utils/buttonAppearance';
 import type { EditorBlock } from '../types/template';
 import { parseButtonText } from '../utils/htmlCodec';
 
@@ -33,7 +34,9 @@ function renderBlockPreviewSummary(
       const { label, url } = parseButtonText(block.text);
       return (
         <div className="canvas-block__button-row">
-          <span className="canvas-block__button-pill">{label}</span>
+          <span className="canvas-block__button-pill" style={buttonStyle(block.buttonAppearance)}>
+            {label}
+          </span>
           <span className="canvas-block__muted-url">{url}</span>
         </div>
       );

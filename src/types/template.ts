@@ -13,14 +13,25 @@ export interface TextAppearance {
   color?: string;
 }
 
+export interface ButtonAppearance {
+  fontSize?: number;
+  color?: string;
+  backgroundColor?: string;
+  padding?: 'compact' | 'regular' | 'large';
+  borderRadius?: number;
+}
+
 export interface SerializedBlock {
   text: string;
   type: BlockType;
   alt?: string;
   textAppearance?: TextAppearance;
+  buttonAppearance?: ButtonAppearance;
 }
 
-export type BlockUpdate = Partial<Pick<SerializedBlock, 'text' | 'alt' | 'textAppearance'>>;
+export type BlockUpdate = Partial<Pick<
+  SerializedBlock, 'text' | 'alt' | 'textAppearance' | 'buttonAppearance'
+>>;
 
 export type EditorBlock = SerializedBlock & {
   id: string;

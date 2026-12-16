@@ -1,5 +1,6 @@
 import DOMPurify from 'dompurify';
 import type { SerializedBlock } from '../types/template';
+import { buttonInlineStyle, readButtonAppearance } from './buttonAppearance';
 import { readTextAppearance, textAppearanceStyle } from './textAppearance';
 
 export interface ParsedButtonText {
@@ -145,7 +146,9 @@ function renderSingleBlock(block: SerializedBlock): string {
       return `<img src="${escapeHtmlAttr(block.text.trim())}" alt="${escapeHtmlAttr(block.alt ?? '')}" />`;
     case 'button': {
       const { label, url } = parseButtonText(block.text);
-      return `<a class="button" href="${escapeHtmlAttr(url)}">${escapeHtml(label)}</a>`;
+      const buttonCss = buttonInlineStyle(block.buttonAppearance);
+      const buttonAttr = buttonCss ? ` style="${escapeHtmlAttr(buttonCss)}"` : '';
+      return `<a class="button" href="${escapeHtmlAttr(url)}"${buttonAttr}>${escapeHtml(label)}</a>`;
     }
     case 'divider':
       return '<div class="divider"></div>';
@@ -207,7 +210,7 @@ const RAW_TEXT_HTML_TAGS: ReadonlySet<string> = new Set([
 ]);
 
 const IMG_ALLOWED_ATTRS: ReadonlySet<string> = new Set(['src', 'alt']);
-const BUTTON_ALLOWED_ATTRS: ReadonlySet<string> = new Set(['class', 'href']);
+const BUTTON_ALLOWED_ATTRS: ReadonlySet<string> = new Set(['class', 'href', 'style']);
 const CLASS_ONLY_ATTRS: ReadonlySet<string> = new Set(['class']);
 const TEXT_ATTRS: ReadonlySet<string> = new Set(['style']);
 const COLUMN_ATTRS: ReadonlySet<string> = new Set(['class', 'style']);
@@ -539,10 +542,16 @@ export function htmlToBlocks(html: string): SerializedBlock[] {
     ) {
       const label = (el.textContent ?? '').trim() || 'Button';
       const href = el.getAttribute('href') ?? '#';
-      blocks.push({
-        type: 'button',
-        text: formatButtonText(label, href),
-      });
+      const appearance = readButtonAppearance(el.getAttribute('style'));
+      if (!appearance) {
+        blocks.push({ type: 'rawHtml', text: el.outerHTML });
+        continue;
+      }
+      const block: SerializedBlock = { type: 'button', text: formatButtonText(label, href) };
+      if (Object.keys(appearance).length) {
+        block.buttonAppearance = appearance;
+      }
+      blocks.push(block);
       continue;
     }
 

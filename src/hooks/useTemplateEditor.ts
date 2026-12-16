@@ -9,6 +9,7 @@ import type {
   ViewportMode,
 } from '../types/template';
 import { createEditorBlock } from '../utils/blockDefaults';
+import { normalizeButtonAppearance } from '../utils/buttonAppearance';
 import {
   blocksToHtml,
   checkHtmlBalance,
@@ -441,13 +442,21 @@ export function useTemplateEditor(): UseTemplateEditorReturn {
             delete updated.textAppearance;
           }
         }
+        if ('buttonAppearance' in patch && block.type === 'button') {
+          const appearance = normalizeButtonAppearance(patch.buttonAppearance);
+          if (appearance) {
+            updated.buttonAppearance = appearance;
+          } else {
+            delete updated.buttonAppearance;
+          }
+        }
         return updated;
       });
       if (changed) {
         recordHistory(
           activeTemplate._id,
           createSnapshot(activeTemplate, activeBlocks),
-          'textAppearance' in patch ? undefined : `block:${blockId}`,
+          'textAppearance' in patch || 'buttonAppearance' in patch ? undefined : `block:${blockId}`,
         );
         commitBlocksToTemplate(activeTemplate._id, nextBlocks, {
           syncHtmlDraft: true,
