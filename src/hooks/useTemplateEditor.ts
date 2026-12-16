@@ -37,6 +37,7 @@ import {
   toEditorBlocks,
 } from '../utils/templateValidator';
 import { normalizeTextAppearance, supportsTextAppearance } from '../utils/textAppearance';
+import { replaceSampleImage } from '../utils/sampleLayouts';
 
 export interface CreateTemplateInput {
   name: string;
@@ -810,7 +811,7 @@ export function useTemplateEditor(): UseTemplateEditorReturn {
       incoming: readonly EmailTemplate[],
       strategy: ImportCollisionStrategy,
     ): ImportResolutionResult => {
-      const resolution = resolveImportTemplates(incoming, templates, strategy);
+      const resolution = resolveImportTemplates(incoming.map(replaceSampleImage), templates, strategy);
       setTemplates(resolution.nextTemplates);
 
       if (resolution.firstAffectedId) {
