@@ -110,14 +110,6 @@ export function TemplateSelector({
             <span className="template-selector__name">{activeTemplate.name}</span>
             <span className="template-selector__meta-pills">
               <span className="badge badge--status">{activeTemplate.status}</span>
-              {activeTemplate.version?.$numberLong && (
-                <span className="badge badge--version">
-                  v{activeTemplate.version.$numberLong}
-                </span>
-              )}
-              <span className="badge badge--id">
-                #{formatShortId(activeTemplate._id)}
-              </span>
             </span>
           </span>
         ) : (

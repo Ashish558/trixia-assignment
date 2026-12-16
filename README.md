@@ -33,12 +33,11 @@ npm run build
 ### Stack & Modules
 - **UI & Drag-and-Drop:** React + `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`
 - **Sanitization:** `dompurify` (with bundled TypeScript types)
-- **4-Pane Shell (`src/App.tsx`, `src/index.css`):**
-  1. **TopBar (`src/components/TopBar.tsx`):** Searchable `TemplateSelector`, Undo/Redo controls, Create New Template modal trigger, JSON Import/Export (**Export JSON** & **Export All**), and Reset Sample Templates.
-  2. **Left — Component Palette (`src/components/ComponentPalette.tsx`):** Draggable (`palette-${type}`) and click-to-add palette items.
-  3. **Center — Sortable Canvas (`src/components/BlockCanvas.tsx`, `src/components/CanvasBlockCard.tsx`):** `useDroppable` (`'canvas-dropzone'`) + `SortableContext` for reordering, selecting, duplicating, and deleting blocks.
-  4. **Right — Properties Inspector (`src/components/PropertiesInspector.tsx`):** Edits selected block fields (`text`, `alt`, `Label|URL` button splitting/joining, block move/duplicate/delete) and active template metadata.
-  5. **Preview & Code (`src/components/PreviewPane.tsx`):** Sandboxed `<iframe sandbox="" srcDoc={...} />` with Desktop/Mobile viewport toggle and collapsible HTML/CSS code editor tabs.
+- **Workspace (`src/App.tsx`, `src/index.css`)**
+  1. The toolbar keeps template search, Undo/Redo, New Template, and Export JSON visible. Open **More** to import JSON, export all templates, or reset samples.
+  2. Drag a block from **Add blocks** to place it on the canvas, or click to append it. Use a canvas block's drag handle to reorder it.
+  3. Select a block to edit, move, duplicate, or delete it from **Block settings**. Expand **Template settings** to edit the name, description, status, category, or tags.
+  4. The sandboxed live preview supports Desktop and Mobile widths. Open **HTML / CSS** to edit code alongside the preview.
 
 ### State Management (`src/hooks/useTemplateEditor.ts`)
 - Centralizes `templates`, `activeTemplateId`, `activeBlocks`, `selectedBlockId`, `activeCodeTab`, buffered `htmlDraft` / `cssDraft`, `syncStatus` / `syncMessage`, `viewport`, `searchQuery`, `failedImageUrls`, `storageNotice`, and per-template undo/redo history (up to 50 snapshots with 800ms typing coalescing).

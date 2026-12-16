@@ -1,3 +1,4 @@
+import { getPaletteBlockDefinition } from '../utils/blockDefaults';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type { CSSProperties } from 'react';
@@ -11,8 +12,6 @@ export interface CanvasBlockCardProps {
   isDropTargetBefore?: boolean;
   failedImageUrls: ReadonlySet<string>;
   onSelect: (blockId: string) => void;
-  onDuplicate: (blockId: string) => void;
-  onDelete: (blockId: string) => void;
   onImageError: (url: string) => void;
   onRetryImage: (url: string) => void;
 }
@@ -42,7 +41,6 @@ function renderBlockPreviewSummary(
     case 'column':
       return (
         <div className="canvas-block__column-box">
-          <span className="canvas-block__column-tag">Column cell</span>
           <span>{block.text || '(Empty column)'}</span>
         </div>
       );
@@ -109,8 +107,6 @@ export function CanvasBlockCard({
   isDropTargetBefore = false,
   failedImageUrls,
   onSelect,
-  onDuplicate,
-  onDelete,
   onImageError,
   onRetryImage,
 }: CanvasBlockCardProps) {
@@ -143,60 +139,27 @@ export function CanvasBlockCard({
         isDragging ? 'is-dragging' : ''
       } ${isDropTargetBefore ? 'is-drop-before' : ''}`}
       onClick={() => onSelect(block.id)}
-      onKeyDown={(event) => {
-        if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
-          event.preventDefault();
-          onSelect(block.id);
-        }
-      }}
-      role="button"
-      tabIndex={0}
-      aria-pressed={isSelected}
-      aria-label={`${block.type} block ${index + 1}`}
     >
       <div className="canvas-block__meta">
-        <div className="canvas-block__meta-left">
-          <button
-            type="button"
-            className="canvas-block__drag-handle"
-            {...attributes}
-            {...listeners}
-            onClick={(event) => event.stopPropagation()}
-            aria-label={`Reorder ${block.type} block ${index + 1}`}
-            title="Drag to reorder"
-          >
-            ⋮⋮
-          </button>
-          <span className="badge badge--type">{block.type}</span>
-          <span className="canvas-block__index">#{index + 1}</span>
-        </div>
-
-        <div className="canvas-block__actions">
-          <button
-            type="button"
-            className="btn btn--ghost btn--xs"
-            onClick={(event) => {
-              event.stopPropagation();
-              onDuplicate(block.id);
-            }}
-            title="Duplicate block"
-            aria-label={`Duplicate ${block.type} block ${index + 1}`}
-          >
-            Duplicate
-          </button>
-          <button
-            type="button"
-            className="btn btn--ghost btn--xs btn--danger-text"
-            onClick={(event) => {
-              event.stopPropagation();
-              onDelete(block.id);
-            }}
-            title="Delete block"
-            aria-label={`Delete ${block.type} block ${index + 1}`}
-          >
-            Delete
-          </button>
-        </div>
+        <button
+          type="button"
+          className="canvas-block__drag-handle"
+          {...attributes}
+          {...listeners}
+          onClick={(event) => event.stopPropagation()}
+          aria-label={`Reorder ${block.type} block ${index + 1}`}
+          title="Drag to reorder"
+        >
+          ⋮⋮
+        </button>
+        <button
+          type="button"
+          className="canvas-block__select"
+          aria-pressed={isSelected}
+          aria-label={`${block.type} block ${index + 1}`}
+        >
+          {getPaletteBlockDefinition(block.type).label}
+        </button>
       </div>
 
       <div className="canvas-block__content">

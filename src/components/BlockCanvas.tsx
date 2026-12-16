@@ -11,8 +11,6 @@ export interface BlockCanvasProps {
   isDraggingFromPalette: boolean;
   overId: string | null;
   onSelectBlock: (blockId: string) => void;
-  onDuplicateBlock: (blockId: string) => void;
-  onDeleteBlock: (blockId: string) => void;
   onImageError: (url: string) => void;
   onRetryImage: (url: string) => void;
 }
@@ -25,8 +23,6 @@ export function BlockCanvas({
   isDraggingFromPalette,
   overId,
   onSelectBlock,
-  onDuplicateBlock,
-  onDeleteBlock,
   onImageError,
   onRetryImage,
 }: BlockCanvasProps) {
@@ -43,12 +39,11 @@ export function BlockCanvas({
     <main className="pane pane--center" aria-label="Template Blocks Canvas">
       <div className="pane__header">
         <div className="pane__title-group">
-          <h2 className="pane__title">Canvas</h2>
-          <span className="badge badge--muted">
+          <h2 className="pane__title">Email canvas</h2>
+          <span className="pane__subtitle">
             {blocks.length} block{blocks.length === 1 ? '' : 's'}
           </span>
         </div>
-        <span className="pane__subtitle">Drag ⋮⋮ to reorder · Click to edit</span>
       </div>
 
       <div
@@ -68,8 +63,7 @@ export function BlockCanvas({
               isDraggingFromPalette && isOver ? 'is-drop-active' : ''
             }`}
           >
-            This template has 0 blocks. Drag a component from the left palette or click{' '}
-            <strong>+</strong> to add your first block.
+            Drag or click a block in the palette to get started.
           </div>
         ) : (
           <SortableContext items={blockIds} strategy={verticalListSortingStrategy}>
@@ -85,8 +79,6 @@ export function BlockCanvas({
                   }
                   failedImageUrls={failedImageUrls}
                   onSelect={onSelectBlock}
-                  onDuplicate={onDuplicateBlock}
-                  onDelete={onDeleteBlock}
                   onImageError={onImageError}
                   onRetryImage={onRetryImage}
                 />

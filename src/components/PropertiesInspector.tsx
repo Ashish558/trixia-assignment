@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { UpdateTemplateMetadataInput } from '../hooks/useTemplateEditor';
 import type { EditorBlock, EmailTemplate } from '../types/template';
-import { formatShortId } from './TemplateSelector';
+import { getPaletteBlockDefinition } from '../utils/blockDefaults';
 
 export interface PropertiesInspectorProps {
   activeTemplate: EmailTemplate | null;
@@ -122,30 +122,22 @@ export function PropertiesInspector({
     <aside className="pane pane--inspector" aria-label="Properties Inspector">
       <div className="pane__header">
         <div className="pane__title-group">
-          <h2 className="pane__title">Properties</h2>
+          <h2 className="pane__title">Block settings</h2>
         </div>
         {selectedBlock && (
-          <span className="badge badge--type">{selectedBlock.type}</span>
+          <span className="badge badge--type">
+            {getPaletteBlockDefinition(selectedBlock.type).label}
+          </span>
         )}
       </div>
 
       <div className="pane__body">
-        {/* Selected Block Section */}
-        <section className="inspector-section" aria-label="Selected Block Properties">
-          <div className="inspector-section__header">
-            <h3 className="inspector-section__title">Selected Block</h3>
-            {selectedBlock && (
-              <span className="canvas-block__index">
-                #{selectedBlockIndex + 1} of {totalBlocks}
-              </span>
-            )}
-          </div>
-
+        <section className="inspector-section" aria-label="Selected block settings">
           {!activeTemplate ? (
             <div className="inspector-empty">No active template selected.</div>
           ) : !selectedBlock ? (
             <div className="inspector-empty">
-              Click any block on the canvas to edit its content and attributes.
+              Select a block on the canvas to edit it.
             </div>
           ) : (
             <div className="inspector-card">
@@ -159,8 +151,9 @@ export function PropertiesInspector({
                       onMoveBlock(selectedBlockIndex, selectedBlockIndex - 1)
                     }
                     title="Move block up"
+                    aria-label="Move block up"
                   >
-                    ↑ Up
+                    ↑
                   </button>
                   <button
                     type="button"
@@ -170,8 +163,9 @@ export function PropertiesInspector({
                       onMoveBlock(selectedBlockIndex, selectedBlockIndex + 1)
                     }
                     title="Move block down"
+                    aria-label="Move block down"
                   >
-                    ↓ Down
+                    ↓
                   </button>
                 </div>
                 <div className="inspector-block-toolbar__group">
@@ -276,12 +270,6 @@ export function PropertiesInspector({
                         }
                       />
                     </label>
-                    <div className="inspector-serialized">
-                      <span className="inspector-serialized__label">Stored value:</span>
-                      <code className="inspector-serialized__code">
-                        {selectedBlock.text}
-                      </code>
-                    </div>
                   </div>
                 );
               })()}
@@ -336,11 +324,7 @@ export function PropertiesInspector({
               })()}
 
               {selectedBlock.type === 'divider' && (
-                <div className="inspector-hint">
-                  Divider blocks render a horizontal rule (
-                  <code>&lt;div class=&quot;divider&quot;&gt;</code>) and have no
-                  editable text fields.
-                </div>
+                <p className="inspector-hint">Dividers have no editable content.</p>
               )}
 
               {selectedBlock.type === 'rawHtml' && (
@@ -366,17 +350,8 @@ export function PropertiesInspector({
           )}
         </section>
 
-        {/* Template Metadata Section */}
-        <section className="inspector-section" aria-label="Template Metadata">
-          <div className="inspector-section__header">
-            <h3 className="inspector-section__title">Template Metadata</h3>
-            {activeTemplate && (
-              <code className="info-card__code" title={activeTemplate._id}>
-                #{formatShortId(activeTemplate._id)}
-              </code>
-            )}
-          </div>
-
+        <details className="inspector-section inspector-disclosure">
+          <summary>Template settings</summary>
           {!activeTemplate ? (
             <div className="inspector-empty">
               Select or create a template to edit metadata.
@@ -467,17 +442,9 @@ export function PropertiesInspector({
                 />
               </label>
 
-              {templateTags.length > 0 && (
-                <div className="info-card__tags">
-                  {templateTags.map((tag, idx) => (
-                    <span key={`${tag}-${idx}`} className="badge badge--tag">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              <div className="inspector-meta-readonly">
+              <details className="inspector-meta-readonly inspector-disclosure">
+                <summary>Template details</summary>
+                <code className="info-card__code" title={activeTemplate._id}>{activeTemplate._id}</code>
                 {activeTemplate.version?.$numberLong && (
                   <div className="info-card__row">
                     <span className="info-card__label">Version</span>
@@ -502,10 +469,10 @@ export function PropertiesInspector({
                     </span>
                   </div>
                 ))}
-              </div>
+              </details>
             </div>
           )}
-        </section>
+        </details>
       </div>
     </aside>
   );

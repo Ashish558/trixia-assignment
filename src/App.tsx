@@ -288,8 +288,6 @@ export function App() {
             isDraggingFromPalette={activeDrag?.kind === 'palette'}
             overId={overId}
             onSelectBlock={setSelectedBlockId}
-            onDuplicateBlock={(id) => duplicateBlock(id)}
-            onDeleteBlock={deleteBlock}
             onImageError={reportFailedImageUrl}
             onRetryImage={clearFailedImageUrl}
           />
