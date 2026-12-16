@@ -1,7 +1,8 @@
 import { getPaletteBlockDefinition } from '../utils/blockDefaults';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import type { CSSProperties } from 'react';
+import { useEffect, useRef } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { EditorBlock } from '../types/template';
 import { parseButtonText } from '../utils/htmlCodec';
 
@@ -14,6 +15,7 @@ export interface CanvasBlockCardProps {
   onSelect: (blockId: string) => void;
   onImageError: (url: string) => void;
   onRetryImage: (url: string) => void;
+  settings: ReactNode;
 }
 
 function renderBlockPreviewSummary(
@@ -58,7 +60,7 @@ function renderBlockPreviewSummary(
           <div className="canvas-block__img-fallback">
             <strong>No image URL provided</strong>
             <span className="canvas-block__muted-url">
-              Enter an Image URL in the Properties Inspector.
+              Select this block to add an image URL.
             </span>
           </div>
         );
@@ -109,7 +111,9 @@ export function CanvasBlockCard({
   onSelect,
   onImageError,
   onRetryImage,
+  settings,
 }: CanvasBlockCardProps) {
+  const selectRef = useRef<HTMLButtonElement>(null);
   const {
     attributes,
     listeners,
@@ -126,6 +130,12 @@ export function CanvasBlockCard({
     },
   });
 
+  useEffect(() => {
+    if (isSelected) {
+      selectRef.current?.closest('.canvas-block')?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [isSelected]);
+
   const style: CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -138,7 +148,6 @@ export function CanvasBlockCard({
       className={`canvas-block ${isSelected ? 'is-selected' : ''} ${
         isDragging ? 'is-dragging' : ''
       } ${isDropTargetBefore ? 'is-drop-before' : ''}`}
-      onClick={() => onSelect(block.id)}
     >
       <div className="canvas-block__meta">
         <button
@@ -155,14 +164,20 @@ export function CanvasBlockCard({
         <button
           type="button"
           className="canvas-block__select"
-          aria-pressed={isSelected}
+          ref={selectRef}
+          aria-expanded={isSelected}
           aria-label={`${block.type} block ${index + 1}`}
+          onClick={() => onSelect(block.id)}
         >
           {getPaletteBlockDefinition(block.type).label}
         </button>
       </div>
 
-      <div className="canvas-block__content">
+      <div
+        className="canvas-block__content"
+        hidden={isSelected && block.type !== 'image'}
+        onClick={() => onSelect(block.id)}
+      >
         {renderBlockPreviewSummary(
           block,
           failedImageUrls,
@@ -170,6 +185,7 @@ export function CanvasBlockCard({
           onRetryImage,
         )}
       </div>
+      {settings}
     </div>
   );
 }

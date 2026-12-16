@@ -65,12 +65,7 @@ function DraggablePaletteItem({
 
 export function ComponentPalette({ disabled, onAddBlock }: ComponentPaletteProps) {
   return (
-    <aside className="pane pane--left" aria-labelledby="palette-title">
-      <div className="pane__header">
-        <h2 className="pane__title" id="palette-title">Add blocks</h2>
-        <span className="pane__subtitle">Drag or click</span>
-      </div>
-      <div className="pane__body">
+    <section className="block-palette" id="block-palette" aria-label="Available blocks">
         <ul className="palette-list">
           {PALETTE_BLOCK_DEFINITIONS.map((item) => (
             <DraggablePaletteItem
@@ -81,7 +76,7 @@ export function ComponentPalette({ disabled, onAddBlock }: ComponentPaletteProps
             />
           ))}
         </ul>
-      </div>
-    </aside>
+        <p className="pane__subtitle">Click to append a block or drag it into position.</p>
+    </section>
   );
 }

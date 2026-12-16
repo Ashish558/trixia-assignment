@@ -35,9 +35,9 @@ npm run build
 - **Sanitization:** `dompurify` (with bundled TypeScript types)
 - **Workspace (`src/App.tsx`, `src/index.css`)**
   1. The toolbar keeps template search, Undo/Redo, New Template, and Export JSON visible. Open **More** to import JSON, export all templates, or reset samples.
-  2. Drag a block from **Add blocks** to place it on the canvas, or click to append it. Use a canvas block's drag handle to reorder it.
-  3. Select a block to edit, move, duplicate, or delete it from **Block settings**. Expand **Template settings** to edit the name, description, status, category, or tags.
-  4. The sandboxed live preview supports Desktop and Mobile widths. Open **HTML / CSS** to edit code alongside the preview.
+  2. Open **Add block** and drag a block into position, or click to append it. Use a block's drag handle to reorder it.
+  3. Select a block to edit, move, duplicate, or delete it in the content list. Open **Template settings** to edit the name, description, status, category, or tags.
+  4. The sandboxed live preview supports Desktop and Mobile widths. Open **HTML / CSS** to edit code alongside the preview. On narrow screens, switch between **Edit** and **Preview**.
 
 ### State Management (`src/hooks/useTemplateEditor.ts`)
 - Centralizes `templates`, `activeTemplateId`, `activeBlocks`, `selectedBlockId`, `activeCodeTab`, buffered `htmlDraft` / `cssDraft`, `syncStatus` / `syncMessage`, `viewport`, `searchQuery`, `failedImageUrls`, `storageNotice`, and per-template undo/redo history (up to 50 snapshots with 800ms typing coalescing).
@@ -99,7 +99,7 @@ npm run build
 Canonical template state is `blocks[]` + `styles` + template metadata inside `useTemplateEditor`.
 
 1. **Visual → Code & Preview:**
-   - Canvas and Inspector edits (`addBlock`, `updateBlock`, `duplicateBlock`, `deleteBlock`, `moveBlock`) update `activeBlocks`, regenerate `htmlDraft` via `blocksToHtml`, and rebuild the preview `srcDoc`.
+   - Content edits (`addBlock`, `updateBlock`, `duplicateBlock`, `deleteBlock`, `moveBlock`) update `activeBlocks`, regenerate `htmlDraft` via `blocksToHtml`, and rebuild the preview `srcDoc`.
 2. **Code → Visual & Preview (`src/utils/htmlCodec.ts`):**
    - Typing in the HTML tab updates the buffered `htmlDraft` (`setHtmlDraft`) without immediately overwriting `blocks[]`.
    - `checkHtmlBalance` checks whether tags are balanced and reports `syncStatus` (`'synced' | 'pending' | 'error'`) and `syncMessage`.
@@ -116,7 +116,8 @@ Canonical template state is `blocks[]` + `styles` + template metadata inside `us
 1. **Initial Seed (`src/utils/storage.ts`):**
    - On startup, `loadTemplatesWithMeta` reads `email_editor_v1:templates` from `localStorage`.
    - If empty or uninitialized, `getSeedTemplates` loads the 10 seed templates from `src/data/user_templates.json`, validates and normalizes them through `templateValidator.ts` (with malformed JSON recovery), saves them to `localStorage`, and restores or selects the active template (`email_editor_v1:activeState`).
-   - **Reset Samples** (`resetTemplatesToSeed`) restores the original seed templates.
+   - Bundled templates receive responsive spacing rules in their editable CSS. Existing sample copies receive the same rules if they still use the original CSS. Existing block edits and custom CSS are preserved.
+   - **Reset Samples** (`resetTemplatesToSeed`) restores the bundled templates with the responsive spacing.
 2. **Create New Template (`src/components/CreateTemplateModal.tsx`):**
    - Triggered from `TopBar`, collects `CreateTemplateInput`, generates a new template entry via `createTemplate`, selects it as active, and persists it to `localStorage`.
 3. **Import JSON (`src/components/ImportJsonModal.tsx`):**

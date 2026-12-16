@@ -15,11 +15,12 @@ import {
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { BlockCanvas } from './components/BlockCanvas';
+import { BlockSettings } from './components/BlockSettings';
 import { ComponentPalette } from './components/ComponentPalette';
 import { CreateTemplateModal } from './components/CreateTemplateModal';
 import { ImportJsonModal } from './components/ImportJsonModal';
 import { PreviewPane } from './components/PreviewPane';
-import { PropertiesInspector } from './components/PropertiesInspector';
+import { TemplateSettingsModal } from './components/TemplateSettingsModal';
 import { TopBar } from './components/TopBar';
 import { useTemplateEditor } from './hooks/useTemplateEditor';
 import type { BlockType, EditorBlock } from './types/template';
@@ -47,7 +48,7 @@ const canvasCollisionDetection: CollisionDetection = (args) => {
     }
     return pointerCollisions;
   }
-  return closestCenter(args);
+  return args.pointerCoordinates ? [] : closestCenter(args);
 };
 
 export function App() {
@@ -96,6 +97,9 @@ export function App() {
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isTemplateSettingsOpen, setIsTemplateSettingsOpen] = useState(false);
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [workspaceView, setWorkspaceView] = useState<'edit' | 'preview'>('edit');
   const [activeDrag, setActiveDrag] = useState<ActiveDragItem | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
 
@@ -266,6 +270,25 @@ export function App() {
         </div>
       )}
 
+      <div className="workspace-switch" role="group" aria-label="Workspace view">
+        <button
+          type="button"
+          className="btn btn--ghost"
+          aria-pressed={workspaceView === 'edit'}
+          onClick={() => setWorkspaceView('edit')}
+        >
+          Edit
+        </button>
+        <button
+          type="button"
+          className="btn btn--ghost"
+          aria-pressed={workspaceView === 'preview'}
+          onClick={() => setWorkspaceView('preview')}
+        >
+          Preview
+        </button>
+      </div>
+
       <DndContext
         sensors={sensors}
         collisionDetection={canvasCollisionDetection}
@@ -274,12 +297,7 @@ export function App() {
         onDragCancel={handleDragCancel}
         onDragEnd={handleDragEnd}
       >
-        <div className="workspace-grid">
-          <ComponentPalette
-            disabled={!activeTemplate}
-            onAddBlock={(type) => addBlock(type)}
-          />
-
+        <div className="workspace-grid" data-view={workspaceView}>
           <BlockCanvas
             activeTemplate={activeTemplate}
             blocks={activeBlocks}
@@ -287,23 +305,31 @@ export function App() {
             failedImageUrls={failedImageUrls}
             isDraggingFromPalette={activeDrag?.kind === 'palette'}
             overId={overId}
-            onSelectBlock={setSelectedBlockId}
+            isPaletteOpen={isPaletteOpen && Boolean(activeTemplate)}
+            onTogglePalette={() => setIsPaletteOpen((open) => !open)}
+            onOpenTemplateSettings={() => setIsTemplateSettingsOpen(true)}
+            palette={
+              <ComponentPalette
+                disabled={!activeTemplate}
+                onAddBlock={(type) => addBlock(type)}
+              />
+            }
+            blockSettings={selectedBlock && (
+              <BlockSettings
+                selectedBlock={selectedBlock}
+                selectedBlockIndex={selectedBlockIndex}
+                totalBlocks={activeBlocks.length}
+                failedImageUrls={failedImageUrls}
+                onUpdateBlock={updateBlock}
+                onDuplicateBlock={duplicateBlock}
+                onDeleteBlock={deleteBlock}
+                onMoveBlock={moveBlock}
+                onRetryImage={clearFailedImageUrl}
+              />
+            )}
+            onSelectBlock={(id) => setSelectedBlockId(id === selectedBlockId ? null : id)}
             onImageError={reportFailedImageUrl}
             onRetryImage={clearFailedImageUrl}
-          />
-
-          <PropertiesInspector
-            activeTemplate={activeTemplate}
-            selectedBlock={selectedBlock}
-            selectedBlockIndex={selectedBlockIndex}
-            totalBlocks={activeBlocks.length}
-            failedImageUrls={failedImageUrls}
-            onUpdateBlock={updateBlock}
-            onDuplicateBlock={(id) => duplicateBlock(id)}
-            onDeleteBlock={deleteBlock}
-            onMoveBlock={moveBlock}
-            onRetryImage={clearFailedImageUrl}
-            onUpdateTemplateMetadata={updateTemplateMetadata}
           />
 
           <PreviewPane
@@ -342,6 +368,15 @@ export function App() {
           ) : null}
         </DragOverlay>
       </DndContext>
+
+      {isTemplateSettingsOpen && activeTemplate && (
+        <TemplateSettingsModal
+          key={activeTemplate._id}
+          activeTemplate={activeTemplate}
+          onClose={() => setIsTemplateSettingsOpen(false)}
+          onUpdateTemplateMetadata={updateTemplateMetadata}
+        />
+      )}
 
       <CreateTemplateModal
         isOpen={isCreateModalOpen}

@@ -67,7 +67,7 @@ export function TopBar({
         <div className="history-btn-group" role="group" aria-label="History">
           <button
             type="button"
-            className="btn btn--secondary btn--sm"
+            className="btn btn--ghost btn--sm history-btn"
             disabled={!canUndo}
             onClick={onUndo}
             title="Undo (Ctrl+Z outside text inputs)"
@@ -77,7 +77,7 @@ export function TopBar({
           </button>
           <button
             type="button"
-            className="btn btn--secondary btn--sm"
+            className="btn btn--ghost btn--sm history-btn"
             disabled={!canRedo}
             onClick={onRedo}
             title="Redo (Ctrl+Y or Ctrl+Shift+Z outside text inputs)"
