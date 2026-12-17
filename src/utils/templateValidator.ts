@@ -6,6 +6,8 @@ import type {
   TemplateDateValue,
   TemplateLongValue,
 } from '../types/template';
+import { normalizeTextAppearance, supportsTextAppearance } from './textAppearance';
+import { normalizeButtonAppearance } from './buttonAppearance';
 
 export interface TemplateValidationResult {
   templates: EmailTemplate[];
@@ -254,6 +256,27 @@ export function normalizeBlock(
     warnings.push(`${blockLabel}.alt had invalid type and was omitted.`);
   }
 
+  if (input.textAppearance !== undefined) {
+    const appearance = supportsTextAppearance(blockType)
+      ? normalizeTextAppearance(input.textAppearance)
+      : undefined;
+    if (appearance) {
+      normalized.textAppearance = appearance;
+    } else {
+      warnings.push(`${blockLabel}.textAppearance had no supported settings and was omitted.`);
+    }
+  }
+  if (input.buttonAppearance !== undefined) {
+    const appearance = blockType === 'button'
+      ? normalizeButtonAppearance(input.buttonAppearance)
+      : undefined;
+    if (appearance) {
+      normalized.buttonAppearance = appearance;
+    } else {
+      warnings.push(`${blockLabel}.buttonAppearance had no supported settings and was omitted.`);
+    }
+  }
+
   return { block: normalized, warnings };
 }
 
@@ -452,6 +475,12 @@ export function serializeBlockForExport(
   };
   if (typeof block.alt === 'string' && block.alt.trim().length > 0) {
     exported.alt = block.alt;
+  }
+  if (block.textAppearance) {
+    exported.textAppearance = { ...block.textAppearance };
+  }
+  if (block.buttonAppearance) {
+    exported.buttonAppearance = { ...block.buttonAppearance };
   }
   return exported;
 }

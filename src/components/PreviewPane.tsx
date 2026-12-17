@@ -42,7 +42,8 @@ export function PreviewPane({
   onCssDraftChange,
   onDiscardHtmlDraft,
 }: PreviewPaneProps) {
-  const [isCodeCollapsed, setIsCodeCollapsed] = useState(false);
+  const [isCodeCollapsed, setIsCodeCollapsed] = useState(true);
+  const [resolveVariables, setResolveVariables] = useState(false);
 
   const srcDoc = useMemo(() => {
     if (!template) {
@@ -53,8 +54,9 @@ export function PreviewPane({
       styles: cssDraft,
       failedImageUrls,
       title: template.name,
+      resolveVariables,
     });
-  }, [template, htmlDraft, cssDraft, failedImageUrls]);
+  }, [template, htmlDraft, cssDraft, failedImageUrls, resolveVariables]);
 
   const activeFailedCount = useMemo(() => {
     let count = 0;
@@ -74,15 +76,24 @@ export function PreviewPane({
           {activeFailedCount > 0 && (
             <span
               className="badge badge--warn"
-              title="Broken image URLs detected and replaced with SVG placeholders in preview"
+              title="Missing images are shown as placeholders"
             >
-              {activeFailedCount} broken img placeholder
-              {activeFailedCount > 1 ? 's' : ''}
+              {activeFailedCount} missing image{activeFailedCount > 1 ? 's' : ''}
             </span>
           )}
         </div>
 
         <div className="preview-header-controls">
+          <button
+            type="button"
+            className="btn btn--secondary btn--xs preview-variables"
+            aria-pressed={resolveVariables}
+            disabled={!template}
+            onClick={() => setResolveVariables((enabled) => !enabled)}
+            title="Preview sample values for {{firstName}}, {{lastName}}, {{company}}, and {{email}}"
+          >
+            Preview variables
+          </button>
           <div className="viewport-toggle" role="group" aria-label="Preview viewport">
             <button
               type="button"
@@ -111,9 +122,15 @@ export function PreviewPane({
             className="btn btn--secondary btn--xs"
             onClick={() => setIsCodeCollapsed((prev) => !prev)}
             aria-expanded={!isCodeCollapsed}
-            title={isCodeCollapsed ? 'Show HTML/CSS code tabs' : 'Collapse code tabs'}
+            aria-controls="code-editor-panel"
+            title="Show or hide the HTML/CSS editor"
           >
-            {isCodeCollapsed ? 'Show Code' : 'Hide Code'}
+            {isCodeCollapsed ? 'HTML / CSS' : 'Hide code'}
+            {isCodeCollapsed && syncStatus !== 'synced' && (
+              <span className={`badge badge--sync is-${syncStatus}`}>
+                {SYNC_STATUS_LABEL[syncStatus]}
+              </span>
+            )}
           </button>
         </div>
       </div>
@@ -140,7 +157,7 @@ export function PreviewPane({
       </div>
 
       {!isCodeCollapsed && (
-        <section className="code-editor-panel" aria-label="HTML and CSS Code Editor">
+        <section id="code-editor-panel" className="code-editor-panel" aria-label="HTML and CSS Code Editor">
           <div className="code-editor__header">
             <div className="code-tabs" role="tablist" aria-label="Code editor language">
               <button
@@ -211,19 +228,14 @@ export function PreviewPane({
                   )}
                 </>
               ) : (
-                <>
-                  <textarea
-                    className="code-editor__textarea"
-                    aria-label="CSS code editor"
-                    value={cssDraft}
-                    onChange={(event) => onCssDraftChange(event.target.value)}
-                    spellCheck={false}
-                    placeholder="body { padding: 24px; }&#10;h1 { color: #0f172a; }"
-                  />
-                  <div className="code-editor__hint">
-                    CSS is sanitized and scoped to the preview iframe.
-                  </div>
-                </>
+                <textarea
+                  className="code-editor__textarea"
+                  aria-label="CSS code editor"
+                  value={cssDraft}
+                  onChange={(event) => onCssDraftChange(event.target.value)}
+                  spellCheck={false}
+                  placeholder="body { padding: 24px; }&#10;h1 { color: #0f172a; }"
+                />
               )}
             </div>
           ) : (

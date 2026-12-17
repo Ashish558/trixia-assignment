@@ -1,5 +1,6 @@
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import type { ReactNode } from 'react';
 import type { EditorBlock, EmailTemplate } from '../types/template';
 import { CanvasBlockCard } from './CanvasBlockCard';
 
@@ -10,9 +11,12 @@ export interface BlockCanvasProps {
   failedImageUrls: ReadonlySet<string>;
   isDraggingFromPalette: boolean;
   overId: string | null;
+  isPaletteOpen: boolean;
+  palette: ReactNode;
+  blockSettings: ReactNode;
+  onTogglePalette: () => void;
+  onOpenTemplateSettings: () => void;
   onSelectBlock: (blockId: string) => void;
-  onDuplicateBlock: (blockId: string) => void;
-  onDeleteBlock: (blockId: string) => void;
   onImageError: (url: string) => void;
   onRetryImage: (url: string) => void;
 }
@@ -24,9 +28,12 @@ export function BlockCanvas({
   failedImageUrls,
   isDraggingFromPalette,
   overId,
+  isPaletteOpen,
+  palette,
+  blockSettings,
+  onTogglePalette,
+  onOpenTemplateSettings,
   onSelectBlock,
-  onDuplicateBlock,
-  onDeleteBlock,
   onImageError,
   onRetryImage,
 }: BlockCanvasProps) {
@@ -43,13 +50,34 @@ export function BlockCanvas({
     <main className="pane pane--center" aria-label="Template Blocks Canvas">
       <div className="pane__header">
         <div className="pane__title-group">
-          <h2 className="pane__title">Canvas</h2>
-          <span className="badge badge--muted">
+          <h2 className="pane__title">Email content</h2>
+          <span className="pane__subtitle">
             {blocks.length} block{blocks.length === 1 ? '' : 's'}
           </span>
         </div>
-        <span className="pane__subtitle">Drag ⋮⋮ to reorder · Click to edit</span>
+        <div className="canvas-toolbar">
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            onClick={onOpenTemplateSettings}
+            disabled={!activeTemplate}
+          >
+            Template settings
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            aria-expanded={isPaletteOpen}
+            aria-controls="block-palette"
+            disabled={!activeTemplate}
+            onClick={onTogglePalette}
+          >
+            {isPaletteOpen ? 'Close blocks' : '+ Add block'}
+          </button>
+        </div>
       </div>
+
+      {isPaletteOpen && palette}
 
       <div
         ref={setNodeRef}
@@ -68,8 +96,7 @@ export function BlockCanvas({
               isDraggingFromPalette && isOver ? 'is-drop-active' : ''
             }`}
           >
-            This template has 0 blocks. Drag a component from the left palette or click{' '}
-            <strong>+</strong> to add your first block.
+            Use <strong>Add block</strong> to start building your email.
           </div>
         ) : (
           <SortableContext items={blockIds} strategy={verticalListSortingStrategy}>
@@ -85,10 +112,9 @@ export function BlockCanvas({
                   }
                   failedImageUrls={failedImageUrls}
                   onSelect={onSelectBlock}
-                  onDuplicate={onDuplicateBlock}
-                  onDelete={onDeleteBlock}
                   onImageError={onImageError}
                   onRetryImage={onRetryImage}
+                  settings={block.id === selectedBlockId ? blockSettings : null}
                 />
               ))}
               {isDraggingFromPalette && overId === 'canvas-dropzone' && (

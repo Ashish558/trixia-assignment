@@ -2,12 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { arrayMove } from '@dnd-kit/sortable';
 import type {
   BlockType,
+  BlockUpdate,
   EditorBlock,
   EmailTemplate,
   SerializedBlock,
   ViewportMode,
 } from '../types/template';
 import { createEditorBlock } from '../utils/blockDefaults';
+import { normalizeButtonAppearance } from '../utils/buttonAppearance';
 import {
   blocksToHtml,
   checkHtmlBalance,
@@ -20,6 +22,7 @@ import {
   type ImportResolutionResult,
 } from '../utils/jsonExport';
 import {
+  getSeedTemplates,
   loadActiveState,
   loadTemplatesWithMeta,
   loadUiPrefs,
@@ -33,6 +36,8 @@ import {
   stripBlockIds,
   toEditorBlocks,
 } from '../utils/templateValidator';
+import { normalizeTextAppearance, supportsTextAppearance } from '../utils/textAppearance';
+import { replaceSampleBlockImage, replaceSampleHtmlImages, replaceSampleImages } from '../utils/sampleImages';
 
 export interface CreateTemplateInput {
   name: string;
@@ -41,6 +46,7 @@ export interface CreateTemplateInput {
   tags?: string[];
   status: string;
   styles: string;
+  startBlank?: boolean;
 }
 
 export interface UpdateTemplateMetadataInput {
@@ -97,13 +103,14 @@ export interface UseTemplateEditorReturn {
   redo: () => void;
   createTemplate: (input: CreateTemplateInput) => EmailTemplate;
   resetSampleTemplates: () => void;
+  restoreActiveSample: () => void;
   setViewport: (viewport: ViewportMode) => void;
   setSearchQuery: (query: string) => void;
   reportFailedImageUrl: (url: string) => void;
   clearFailedImageUrl: (url: string) => void;
   updateActiveBlocks: (nextBlocks: EditorBlock[]) => void;
   addBlock: (type: BlockType, insertIndex?: number) => EditorBlock | null;
-  updateBlock: (blockId: string, patch: { text?: string; alt?: string }) => void;
+  updateBlock: (blockId: string, patch: BlockUpdate) => void;
   duplicateBlock: (blockId: string) => EditorBlock | null;
   deleteBlock: (blockId: string) => void;
   moveBlock: (fromIndex: number, toIndex: number) => void;
@@ -410,7 +417,7 @@ export function useTemplateEditor(): UseTemplateEditorReturn {
   );
 
   const updateBlock = useCallback(
-    (blockId: string, patch: { text?: string; alt?: string }) => {
+    (blockId: string, patch: BlockUpdate) => {
       if (!activeTemplate) {
         return;
       }
@@ -431,13 +438,29 @@ export function useTemplateEditor(): UseTemplateEditorReturn {
             delete updated.alt;
           }
         }
-        return updated;
+        if ('textAppearance' in patch && supportsTextAppearance(block.type)) {
+          const appearance = normalizeTextAppearance(patch.textAppearance);
+          if (appearance) {
+            updated.textAppearance = appearance;
+          } else {
+            delete updated.textAppearance;
+          }
+        }
+        if ('buttonAppearance' in patch && block.type === 'button') {
+          const appearance = normalizeButtonAppearance(patch.buttonAppearance);
+          if (appearance) {
+            updated.buttonAppearance = appearance;
+          } else {
+            delete updated.buttonAppearance;
+          }
+        }
+        return replaceSampleBlockImage(updated);
       });
       if (changed) {
         recordHistory(
           activeTemplate._id,
           createSnapshot(activeTemplate, activeBlocks),
-          `block:${blockId}`,
+          'textAppearance' in patch || 'buttonAppearance' in patch ? undefined : `block:${blockId}`,
         );
         commitBlocksToTemplate(activeTemplate._id, nextBlocks, {
           syncHtmlDraft: true,
@@ -596,7 +619,11 @@ export function useTemplateEditor(): UseTemplateEditorReturn {
       }
 
       try {
-        const parsedBlocks = htmlToBlocks(nextHtml);
+        const normalizedHtml = replaceSampleHtmlImages(nextHtml);
+        const parsedBlocks = htmlToBlocks(normalizedHtml);
+        if (normalizedHtml !== nextHtml) {
+          setHtmlDraftState(normalizedHtml);
+        }
         const nextEditorBlocks: EditorBlock[] = parsedBlocks.map((blk, idx) => {
           const existing = activeBlocks[idx];
           const id =
@@ -718,6 +745,24 @@ export function useTemplateEditor(): UseTemplateEditorReturn {
     [selectedBlockId],
   );
 
+  const restoreActiveSample = useCallback(() => {
+    if (!activeTemplate) {
+      return;
+    }
+    const seed = getSeedTemplates().find((sample) => sample._id === activeTemplate._id);
+    if (!seed) {
+      return;
+    }
+    const before = createSnapshot(activeTemplate, activeBlocks);
+    recordHistory(activeTemplate._id, before);
+    applySnapshot(activeTemplate._id, {
+      ...before,
+      blocks: toEditorBlocks(seed.blocks),
+      styles: seed.styles,
+    });
+    setStorageNotice(`Restored the sample blocks and styles for "${activeTemplate.name}". You can undo this.`);
+  }, [activeTemplate, activeBlocks, applySnapshot, recordHistory]);
+
   const undo = useCallback(() => {
     if (!activeTemplate) {
       return;
@@ -771,7 +816,7 @@ export function useTemplateEditor(): UseTemplateEditorReturn {
       incoming: readonly EmailTemplate[],
       strategy: ImportCollisionStrategy,
     ): ImportResolutionResult => {
-      const resolution = resolveImportTemplates(incoming, templates, strategy);
+      const resolution = resolveImportTemplates(incoming.map(replaceSampleImages), templates, strategy);
       setTemplates(resolution.nextTemplates);
 
       if (resolution.firstAffectedId) {
@@ -835,7 +880,7 @@ export function useTemplateEditor(): UseTemplateEditorReturn {
         description: cleanedDescription,
         status: input.status.trim() || 'draft',
         version: { $numberLong: '1' },
-        blocks: buildStarterBlocks(cleanedName, cleanedDescription),
+        blocks: input.startBlank ? [] : buildStarterBlocks(cleanedName, cleanedDescription),
         styles: input.styles,
         metadata,
         createdAt: { $date: nowIso },
@@ -942,6 +987,7 @@ export function useTemplateEditor(): UseTemplateEditorReturn {
     redo,
     createTemplate,
     resetSampleTemplates,
+    restoreActiveSample,
     setViewport,
     setSearchQuery,
     reportFailedImageUrl,
