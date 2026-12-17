@@ -21,7 +21,15 @@ export interface BuildPreviewSrcDocOptions {
   styles?: string;
   failedImageUrls?: ReadonlySet<string> | readonly string[];
   title?: string;
+  resolveVariables?: boolean;
 }
+
+const PREVIEW_VARIABLES: Readonly<Record<string, string>> = {
+  firstName: 'Alex',
+  lastName: 'Taylor',
+  company: 'Example Company',
+  email: 'alex@example.com',
+};
 
 const BROKEN_IMAGE_SVG = [
   '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="180" viewBox="0 0 480 180">',
@@ -665,7 +673,12 @@ export function substituteFailedImageUrls(
 
 export function buildPreviewSrcDoc(options: BuildPreviewSrcDocOptions): string {
   const rawHtml = options.html ?? blocksToHtml(options.blocks ?? []);
-  const sanitizedHtml = sanitizeEmailHtml(rawHtml);
+  const previewHtml = options.resolveVariables
+    ? rawHtml.replace(/\{\{\s*([a-zA-Z][\w]*)\s*\}\}/g, (token, name: string) =>
+        Object.hasOwn(PREVIEW_VARIABLES, name) ? escapeHtml(PREVIEW_VARIABLES[name]) : token,
+      )
+    : rawHtml;
+  const sanitizedHtml = sanitizeEmailHtml(previewHtml);
 
   const failedSet =
     options.failedImageUrls instanceof Set

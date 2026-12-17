@@ -1111,7 +1111,14 @@ textarea {
 .preview-header-controls {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
+}
+
+.preview-variables[aria-pressed="true"] {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-hover);
 }
 
 .viewport-toggle {
@@ -1333,6 +1340,26 @@ textarea {
 
 .modal-dialog--wide {
   max-width: 680px;
+}
+
+.json-export-dialog {
+  width: calc(100% - 24px);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.json-export-dialog:not([open]) {
+  display: none;
+}
+
+.json-export-dialog::backdrop {
+  background: rgb(21 30 53 / 55%);
+}
+
+.json-export-dialog .json-export-text {
+  display: block;
+  height: clamp(160px, 48dvh, 480px);
+  resize: none;
 }
 
 .sr-only {

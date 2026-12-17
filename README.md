@@ -34,10 +34,10 @@ npm run build
 - **UI & Drag-and-Drop:** React + `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`
 - **Sanitization:** `dompurify` (with bundled TypeScript types)
 - **Workspace (`src/App.tsx`, `src/index.css`)**
-  1. The toolbar keeps template search, Undo/Redo, New Template, and Export JSON visible. Open **More** to import JSON, export all templates, or reset samples.
+  1. The toolbar keeps template search, Undo/Redo, New Template, and Export JSON visible. Open **More** to view and copy the current template JSON, import JSON, export all templates, or reset samples.
   2. Open **Add block** and drag a block into position, or click to append it. Use a block's drag handle to reorder it.
   3. Select a block to edit, move, duplicate, or delete it in the content list. Heading, paragraph, and column blocks offer text formatting. Buttons offer label, destination, and appearance controls. Open **Template settings** to edit the name, description, status, category, or tags.
-  4. The sandboxed live preview supports Desktop and Mobile widths. Open **HTML / CSS** to edit code alongside the preview. On narrow screens, switch between **Edit** and **Preview**.
+  4. The sandboxed live preview supports Desktop and Mobile widths. **Preview variables** substitutes sample values for `{{firstName}}`, `{{lastName}}`, `{{company}}`, and `{{email}}` in the preview. The visual content, code, and JSON retain the tokens. Open **HTML / CSS** to edit code alongside the preview. On narrow screens, switch between **Edit** and **Preview**.
 
 ### State Management (`src/hooks/useTemplateEditor.ts`)
 - Centralizes `templates`, `activeTemplateId`, `activeBlocks`, `selectedBlockId`, `activeCodeTab`, buffered `htmlDraft` / `cssDraft`, `syncStatus` / `syncMessage`, `viewport`, `searchQuery`, `failedImageUrls`, `storageNotice`, and per-template undo/redo history (up to 50 snapshots with 800ms typing coalescing).
@@ -121,7 +121,7 @@ Canonical template state is `blocks[]` + `styles` + template metadata inside `us
    - **More → Restore this sample** restores the current sample's blocks and CSS while keeping its template details. Use Undo to recover the prior blocks and styles.
    - **Reset Samples** (`resetTemplatesToSeed`) restores the bundled templates with the responsive spacing.
 2. **Create New Template (`src/components/CreateTemplateModal.tsx`):**
-   - Triggered from `TopBar`, collects `CreateTemplateInput`, generates a new template entry via `createTemplate`, selects it as active, and persists it to `localStorage`.
+   - Triggered from `TopBar`, collects `CreateTemplateInput`, generates a new template entry via `createTemplate`, selects it as active, and persists it to `localStorage`. Choose **Blank template** under **Starting content** to start with zero blocks, or keep the default starter blocks.
 3. **Import JSON (`src/components/ImportJsonModal.tsx`):**
    - Validates single-template or array JSON input (`parseAndValidateTemplates`), analyzes `_id` collisions (`analyzeImportCollisions`), and initializes imported templates according to the chosen collision strategy (`'new-id' | 'overwrite' | 'skip'`).
 

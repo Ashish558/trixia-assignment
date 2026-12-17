@@ -43,6 +43,7 @@ export function PreviewPane({
   onDiscardHtmlDraft,
 }: PreviewPaneProps) {
   const [isCodeCollapsed, setIsCodeCollapsed] = useState(true);
+  const [resolveVariables, setResolveVariables] = useState(false);
 
   const srcDoc = useMemo(() => {
     if (!template) {
@@ -53,8 +54,9 @@ export function PreviewPane({
       styles: cssDraft,
       failedImageUrls,
       title: template.name,
+      resolveVariables,
     });
-  }, [template, htmlDraft, cssDraft, failedImageUrls]);
+  }, [template, htmlDraft, cssDraft, failedImageUrls, resolveVariables]);
 
   const activeFailedCount = useMemo(() => {
     let count = 0;
@@ -82,6 +84,16 @@ export function PreviewPane({
         </div>
 
         <div className="preview-header-controls">
+          <button
+            type="button"
+            className="btn btn--secondary btn--xs preview-variables"
+            aria-pressed={resolveVariables}
+            disabled={!template}
+            onClick={() => setResolveVariables((enabled) => !enabled)}
+            title="Preview sample values for {{firstName}}, {{lastName}}, {{company}}, and {{email}}"
+          >
+            Preview variables
+          </button>
           <div className="viewport-toggle" role="group" aria-label="Preview viewport">
             <button
               type="button"

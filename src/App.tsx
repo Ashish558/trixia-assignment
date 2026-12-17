@@ -19,6 +19,7 @@ import { BlockSettings } from './components/BlockSettings';
 import { ComponentPalette } from './components/ComponentPalette';
 import { CreateTemplateModal } from './components/CreateTemplateModal';
 import { ImportJsonModal } from './components/ImportJsonModal';
+import { JsonExportDialog } from './components/JsonExportDialog';
 import { PreviewPane } from './components/PreviewPane';
 import { TemplateSettingsModal } from './components/TemplateSettingsModal';
 import { TopBar } from './components/TopBar';
@@ -98,6 +99,7 @@ export function App() {
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [jsonExport, setJsonExport] = useState<{ filename: string; json: string } | null>(null);
   const [isTemplateSettingsOpen, setIsTemplateSettingsOpen] = useState(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [workspaceView, setWorkspaceView] = useState<'edit' | 'preview'>('edit');
@@ -252,6 +254,14 @@ export function App() {
         onSelectTemplate={selectTemplate}
         onOpenCreateModal={() => setIsCreateModalOpen(true)}
         onOpenImportModal={() => setIsImportModalOpen(true)}
+        onViewJson={() => {
+          if (activeTemplate) {
+            setJsonExport({
+              filename: buildSingleExportFilename(activeTemplate),
+              json: exportSingleTemplateJson(activeTemplate, activeBlocks),
+            });
+          }
+        }}
         onExportActive={handleExportActive}
         onExportAll={handleExportAll}
         onResetSamples={resetSampleTemplates}
@@ -392,6 +402,9 @@ export function App() {
         onClose={() => setIsImportModalOpen(false)}
         onImport={importTemplates}
       />
+      {jsonExport && (
+        <JsonExportDialog {...jsonExport} onClose={() => setJsonExport(null)} />
+      )}
     </div>
   );
 }

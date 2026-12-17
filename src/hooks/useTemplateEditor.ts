@@ -46,6 +46,7 @@ export interface CreateTemplateInput {
   tags?: string[];
   status: string;
   styles: string;
+  startBlank?: boolean;
 }
 
 export interface UpdateTemplateMetadataInput {
@@ -875,7 +876,7 @@ export function useTemplateEditor(): UseTemplateEditorReturn {
         description: cleanedDescription,
         status: input.status.trim() || 'draft',
         version: { $numberLong: '1' },
-        blocks: buildStarterBlocks(cleanedName, cleanedDescription),
+        blocks: input.startBlank ? [] : buildStarterBlocks(cleanedName, cleanedDescription),
         styles: input.styles,
         metadata,
         createdAt: { $date: nowIso },

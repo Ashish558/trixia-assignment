@@ -15,6 +15,7 @@ export interface TopBarProps {
   onSelectTemplate: (templateId: string) => void;
   onOpenCreateModal: () => void;
   onOpenImportModal: () => void;
+  onViewJson: () => void;
   onExportActive: () => void;
   onExportAll: () => void;
   onResetSamples: () => void;
@@ -33,6 +34,7 @@ export function TopBar({
   onSelectTemplate,
   onOpenCreateModal,
   onOpenImportModal,
+  onViewJson,
   onExportActive,
   onExportAll,
   onResetSamples,
@@ -134,6 +136,16 @@ export function TopBar({
             onClick={onOpenImportModal}
           >
             Import JSON
+          </button>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            popoverTarget="template-actions"
+            popoverTargetAction="hide"
+            onClick={onViewJson}
+            disabled={!activeTemplate}
+          >
+            View JSON
           </button>
           <button
             type="button"

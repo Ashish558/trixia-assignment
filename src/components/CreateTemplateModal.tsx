@@ -74,6 +74,7 @@ export function CreateTemplateModal({
   const [tagsText, setTagsText] = useState('newsletter, promo');
   const [status, setStatus] = useState('draft');
   const [styles, setStyles] = useState(STARTER_STYLE_PRESETS.clean.css);
+  const [startBlank, setStartBlank] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
@@ -88,6 +89,7 @@ export function CreateTemplateModal({
     setTagsText('newsletter, promo');
     setStatus('draft');
     setStyles(STARTER_STYLE_PRESETS.clean.css);
+    setStartBlank(false);
     setError(null);
 
     const timer = window.setTimeout(() => {
@@ -130,6 +132,7 @@ export function CreateTemplateModal({
       tags,
       status,
       styles,
+      startBlank,
     });
     onClose();
   };
@@ -232,6 +235,18 @@ export function CreateTemplateModal({
                 value={tagsText}
                 onChange={(e) => setTagsText(e.target.value)}
               />
+            </label>
+
+            <label className="form-field">
+              <span className="form-label">Starting content</span>
+              <select
+                className="form-input"
+                value={startBlank ? 'blank' : 'starter'}
+                onChange={(event) => setStartBlank(event.currentTarget.value === 'blank')}
+              >
+                <option value="starter">Starter blocks</option>
+                <option value="blank">Blank template</option>
+              </select>
             </label>
 
             <div className="form-field form-field--full">
