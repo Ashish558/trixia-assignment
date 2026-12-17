@@ -1,6 +1,7 @@
 import DOMPurify from 'dompurify';
 import type { SerializedBlock } from '../types/template';
 import { buttonInlineStyle, readButtonAppearance } from './buttonAppearance';
+import { replaceSampleHtmlImages } from './sampleImages';
 import { readTextAppearance, textAppearanceStyle } from './textAppearance';
 
 export interface ParsedButtonText {
@@ -678,7 +679,7 @@ export function buildPreviewSrcDoc(options: BuildPreviewSrcDocOptions): string {
         Object.hasOwn(PREVIEW_VARIABLES, name) ? escapeHtml(PREVIEW_VARIABLES[name]) : token,
       )
     : rawHtml;
-  const sanitizedHtml = sanitizeEmailHtml(previewHtml);
+  const sanitizedHtml = replaceSampleHtmlImages(sanitizeEmailHtml(previewHtml));
 
   const failedSet =
     options.failedImageUrls instanceof Set

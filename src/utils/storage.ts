@@ -6,7 +6,8 @@ import type {
   ViewportMode,
 } from '../types/template';
 import { isPlainObject, validateTemplates } from './templateValidator';
-import { applySampleLayout, replaceSampleImage } from './sampleLayouts';
+import { applySampleLayout } from './sampleLayouts';
+import { replaceSampleImages } from './sampleImages';
 
 export const STORAGE_KEYS = {
   TEMPLATES: 'email_editor_v1:templates',
@@ -88,7 +89,7 @@ function cloneTemplates(templates: readonly EmailTemplate[]): EmailTemplate[] {
 
 export function getSeedTemplates(): EmailTemplate[] {
   const { templates } = validateTemplates(seedTemplatesJson as unknown);
-  return cloneTemplates(templates.map(applySampleLayout).map(replaceSampleImage));
+  return cloneTemplates(templates.map(applySampleLayout).map(replaceSampleImages));
 }
 
 export function saveTemplates(templates: readonly EmailTemplate[]): boolean {
@@ -165,7 +166,7 @@ export function loadTemplatesWithMeta(): LoadTemplatesResult {
     };
   }
 
-  const templates = validated.templates.map(applySampleLayout).map(replaceSampleImage);
+  const templates = validated.templates.map(applySampleLayout).map(replaceSampleImages);
   const hadCorruption = validated.errors.length > 0;
   if (hadCorruption) {
     saveTemplates(templates);

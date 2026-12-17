@@ -4,9 +4,6 @@ import type { EmailTemplate } from '../types/template';
 const originalStyles = new Map(seedTemplates.map((template) => [template._id, template.styles]));
 const SECTION_TEMPLATE_ID = 'tpl_5229af37d206415ab495a716116ead17';
 const NEWSLETTER_ID = 'tpl_34481a4468f74f8f823b97ab09c1f445';
-const PRODUCT_LAUNCH_ID = 'tpl_81b5dac08f83493daf22c8d406bbe5d3';
-const ORIGINAL_PRODUCT_IMAGE = 'http://localhost:8089/api/internal/content/templates/assets/a7403da8-bac6-4943-9dda-5014c12f6d79_pre7.png';
-const PRODUCT_IMAGE = `${import.meta.env.BASE_URL}sample-assets/product-launch.png`;
 const newsletterBlocks = seedTemplates.find((template) => template._id === NEWSLETTER_ID)?.blocks ?? [];
 
 const SAMPLE_SPACING = `
@@ -128,25 +125,6 @@ a.button {
 
 export function hasBundledSample(templateId: string): boolean {
   return originalStyles.has(templateId);
-}
-
-export function replaceSampleImage(template: EmailTemplate): EmailTemplate {
-  if (template._id !== PRODUCT_LAUNCH_ID) {
-    return template;
-  }
-
-  return {
-    ...template,
-    blocks: template.blocks.map((block) =>
-      block.type === 'image' && block.text.trim() === ORIGINAL_PRODUCT_IMAGE
-        ? {
-            ...block,
-            text: PRODUCT_IMAGE,
-            alt: block.alt ?? 'Graphite desktop productivity dial on a pink display stand',
-          }
-        : block,
-    ),
-  };
 }
 
 export function applySampleLayout(template: EmailTemplate): EmailTemplate {

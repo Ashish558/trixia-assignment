@@ -53,7 +53,7 @@ npm run build
   - **Export All** exports the full template array.
   - **Import JSON** (`src/components/ImportJsonModal.tsx`) accepts a single template object or an array and resolves `_id` collisions with `'new-id'`, `'overwrite'`, or `'skip'`.
 - **Non-mutating preview fallbacks (`src/utils/htmlCodec.ts`):**
-  - Broken `localhost:8089` sample image URLs are detected via `onError` in the React canvas, displayed with placeholder UI without mutating `block.text`, and swapped to `BROKEN_IMAGE_PLACEHOLDER_URI` (inline SVG) only at preview-render time (`substituteFailedImageUrls`).
+  - Legacy sample image URLs are migrated to assets in `public/sample-assets` for new, saved, and imported templates. Custom image URLs are retained. Other failed image blocks show a placeholder with a retry control, and the preview uses the same failure state.
   - Minimal `a.button` fallback CSS (`FALLBACK_PREVIEW_CSS`) is prepended inside the preview `iframe` only, never mutating `template.styles`.
 
 ---
@@ -142,4 +142,4 @@ Canonical template state is `blocks[]` + `styles` + template metadata inside `us
 - **Partial HTML round-tripping:** `htmlToBlocks` maps recognized top-level elements (`h1`, `p`, `img`, `a.button`, `div.divider`/`hr`, `table.columns`/`div.columns`) to structured blocks. Arbitrary nested layouts or custom markup collapse into `rawHtml` blocks, which cannot be edited field-by-field in the visual inspector.
 - **String-encoded block fields:** `button` stores `"Label|URL"` in `block.text`, and `column` blocks are grouped into a single `table.columns` only when consecutive.
 - **Strict sandbox & sanitization:** `<iframe sandbox="" />` and `DOMPurify` / CSS sanitization intentionally strip scripts and unsafe HTML/CSS constructs, which prioritizes security over rendering interactive or non-standard markup.
-- **Sample asset availability & preview CSS:** Seed templates referencing `localhost:8089` images fail to load unless that local asset server is running (handled gracefully via placeholder fallbacks), and preview renders styles inside `<style>` rather than inlining CSS for legacy email clients.
+- **Assets and preview CSS:** Bundled replacement images are served by the editor. If you reuse exported JSON elsewhere, provide the assets at the referenced paths. Preview renders styles inside `<style>` rather than inlining CSS for legacy email clients.

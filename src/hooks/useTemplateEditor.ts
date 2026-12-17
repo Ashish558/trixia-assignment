@@ -37,7 +37,7 @@ import {
   toEditorBlocks,
 } from '../utils/templateValidator';
 import { normalizeTextAppearance, supportsTextAppearance } from '../utils/textAppearance';
-import { replaceSampleImage } from '../utils/sampleLayouts';
+import { replaceSampleBlockImage, replaceSampleHtmlImages, replaceSampleImages } from '../utils/sampleImages';
 
 export interface CreateTemplateInput {
   name: string;
@@ -454,7 +454,7 @@ export function useTemplateEditor(): UseTemplateEditorReturn {
             delete updated.buttonAppearance;
           }
         }
-        return updated;
+        return replaceSampleBlockImage(updated);
       });
       if (changed) {
         recordHistory(
@@ -619,7 +619,11 @@ export function useTemplateEditor(): UseTemplateEditorReturn {
       }
 
       try {
-        const parsedBlocks = htmlToBlocks(nextHtml);
+        const normalizedHtml = replaceSampleHtmlImages(nextHtml);
+        const parsedBlocks = htmlToBlocks(normalizedHtml);
+        if (normalizedHtml !== nextHtml) {
+          setHtmlDraftState(normalizedHtml);
+        }
         const nextEditorBlocks: EditorBlock[] = parsedBlocks.map((blk, idx) => {
           const existing = activeBlocks[idx];
           const id =
@@ -812,7 +816,7 @@ export function useTemplateEditor(): UseTemplateEditorReturn {
       incoming: readonly EmailTemplate[],
       strategy: ImportCollisionStrategy,
     ): ImportResolutionResult => {
-      const resolution = resolveImportTemplates(incoming.map(replaceSampleImage), templates, strategy);
+      const resolution = resolveImportTemplates(incoming.map(replaceSampleImages), templates, strategy);
       setTemplates(resolution.nextTemplates);
 
       if (resolution.firstAffectedId) {
