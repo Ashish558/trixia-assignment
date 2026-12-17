@@ -143,3 +143,7 @@ Canonical template state is `blocks[]` + `styles` + template metadata inside `us
 - **String-encoded block fields:** `button` stores `"Label|URL"` in `block.text`, and `column` blocks are grouped into a single `table.columns` only when consecutive.
 - **Strict sandbox & sanitization:** `<iframe sandbox="" />` and `DOMPurify` / CSS sanitization intentionally strip scripts and unsafe HTML/CSS constructs, which prioritizes security over rendering interactive or non-standard markup.
 - **Assets and preview CSS:** Bundled replacement images are served by the editor. If you reuse exported JSON elsewhere, provide the assets at the referenced paths. Preview renders styles inside `<style>` rather than inlining CSS for legacy email clients.
+
+## Demo
+
+[Assignment demo video](https://drive.google.com/file/d/16b6Ablj5vSbKuFAUUVM5K_a2d3PfiD9c/view?usp=drive_link)
